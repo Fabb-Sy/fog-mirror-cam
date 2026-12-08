@@ -9,6 +9,7 @@
   </head>
   <body>
     <video id="cam" playsinline muted autoplay></video>
+    <canvas id="ink"></canvas>
     <canvas id="overlay"></canvas>
 
     <section id="intro">
@@ -34,6 +35,9 @@
       <label>responsiveness <input id="beta" type="range" min="0" max="0.04" step="0.0005" /></label>
       <label>pinch trigger <input id="enter" type="range" min="0.12" max="0.6" step="0.01" /></label>
       <label>camera <select id="camera-select"></select></label>
+      <label>hands <select id="num-hands"><option value="1">1 (fastest)</option><option value="2">2</option></select></label>
+      <label>model on <select id="delegate"><option value="GPU">GPU</option><option value="CPU">CPU</option></select></label>
+      <label>model input <select id="input-width"><option value="640">640 px (fastest)</option><option value="960">960 px</option><option value="1280">1280 px (sharpest)</option></select></label>
       <p class="muted">D readouts · C clear · F fullscreen</p>
     </aside>
 

@@ -4,9 +4,9 @@ export async function listCameras() {
 }
 
 /**
- * Opens the webcam at the highest sensible quality for hand tracking.
- * 1280x720 gives the landmark model a sharp crop of the hand; 60 fps
- * halves the time between samples when the camera supports it.
+ * Opens the webcam at 720p / 30 fps: sharp enough for the mirror, and 30 fps
+ * matches what laptop webcams deliver and what integrated GPUs can track.
+ * Asking for 60 can push some cameras into a costlier MJPEG mode.
  */
 export async function openCamera(video, deviceId) {
   const prev = video.srcObject;
@@ -18,7 +18,7 @@ export async function openCamera(video, deviceId) {
       ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: 'user' }),
       width: { ideal: 1280 },
       height: { ideal: 720 },
-      frameRate: { ideal: 60 },
+      frameRate: { ideal: 30, max: 30 },
     },
   });
   video.srcObject = stream;

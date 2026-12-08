@@ -1,23 +1,31 @@
 /**
  * Temporary "test ink" so precision can be judged by eye.
  * In the next step this becomes the mask that wipes the fog.
+ *
+ * Committed strokes live on their own DOM canvas: they're drawn once and
+ * then left to the compositor, instead of being re-blitted every frame.
  */
 export class Ink {
-  constructor() {
-    this.canvas = document.createElement('canvas');
-    this.ctx = this.canvas.getContext('2d');
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
     this.dpr = 1;
   }
 
   resize(w, h, dpr) {
-    const old = this.canvas;
-    const c = document.createElement('canvas');
-    c.width = Math.round(w * dpr);
-    c.height = Math.round(h * dpr);
-    const ctx = c.getContext('2d');
-    if (old.width && old.height) ctx.drawImage(old, 0, 0, c.width, c.height);
-    this.canvas = c;
-    this.ctx = ctx;
+    const { canvas } = this;
+    const bw = Math.round(w * dpr), bh = Math.round(h * dpr);
+    if (canvas.width === bw && canvas.height === bh) return;
+    let snapshot = null;
+    if (canvas.width && canvas.height) {
+      snapshot = document.createElement('canvas');
+      snapshot.width = canvas.width;
+      snapshot.height = canvas.height;
+      snapshot.getContext('2d').drawImage(canvas, 0, 0);
+    }
+    canvas.width = bw;
+    canvas.height = bh;
+    if (snapshot) this.ctx.drawImage(snapshot, 0, 0, bw, bh);
     this.dpr = dpr;
   }
 
@@ -38,18 +46,19 @@ export class Ink {
     ctx.lineTo(last.x, last.y);
   }
 
+  /** Glow = one wide translucent pass under the core line. Two plain strokes
+   *  cost a fraction of `shadowBlur`, which re-blurs the whole path. */
   static draw(ctx, pts, width) {
     if (!pts.length) return;
-    ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
-    ctx.shadowColor = 'rgba(255, 214, 236, 0.85)';
-    ctx.shadowBlur = width * 0.6;
-    ctx.lineWidth = width;
     Ink.tracePath(ctx, pts);
+    ctx.strokeStyle = 'rgba(255, 214, 236, 0.22)';
+    ctx.lineWidth = width * 1.7;
     ctx.stroke();
-    ctx.restore();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.lineWidth = width;
+    ctx.stroke();
   }
 
   commit(stroke) {
@@ -57,22 +66,18 @@ export class Ink {
     Ink.draw(this.ctx, stroke.points, stroke.width);
   }
 
-  /** Soft round eraser swept from (x0,y0) to (x1,y1). */
+  /** Round eraser swept from (x0,y0) to (x1,y1). */
   erase(x0, y0, x1, y1, r) {
     const ctx = this.ctx;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.save();
     ctx.globalCompositeOperation = 'destination-out';
-    const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (r * 0.3)));
-    for (let i = 1; i <= steps; i++) {
-      const x = x0 + ((x1 - x0) * i) / steps;
-      const y = y0 + ((y1 - y0) * i) / steps;
-      const g = ctx.createRadialGradient(x, y, r * 0.4, x, y, r);
-      g.addColorStop(0, 'rgba(0,0,0,1)');
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(x - r, y - r, r * 2, r * 2);
-    }
+    ctx.lineCap = 'round';
+    ctx.lineWidth = r * 2;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1 + 0.01, y1);
+    ctx.stroke();
     ctx.restore();
   }
 

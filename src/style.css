@@ -12,9 +12,9 @@ html, body {
   background: #0d0e12; color: var(--ink);
   font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-#cam, #overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+#cam, #ink, #overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; }
 #cam { object-fit: cover; transform: scaleX(-1); background: #000; }
-#overlay { pointer-events: none; }
+#ink, #overlay { pointer-events: none; }
 body.running { cursor: none; }
 
 #intro {
