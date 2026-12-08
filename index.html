@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fog Mirror</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E✦%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <video id="cam" playsinline muted autoplay></video>
+    <canvas id="overlay"></canvas>
+
+    <section id="intro">
+      <h1>fog mirror</h1>
+      <p>pinch <b>thumb + index</b> to draw · make a <b>fist</b> to wipe</p>
+      <button id="start" disabled>loading model…</button>
+      <p id="intro-msg" class="muted">uses your camera · runs fully on this device</p>
+    </section>
+
+    <div id="pill" hidden>
+      <span class="star">✦</span>
+      <input id="brush" type="range" min="6" max="60" step="1" value="22" aria-label="brush size" />
+    </div>
+
+    <aside id="hud" hidden>
+      <pre id="readouts"></pre>
+      <div class="bar" title="pinch ratio (thumb↔index / palm)">
+        <div id="bar-fill"></div>
+        <div id="bar-enter" class="mark"></div>
+        <div id="bar-release" class="mark rel"></div>
+      </div>
+      <label>smoothing <input id="minCutoff" type="range" min="0.1" max="5" step="0.05" /></label>
+      <label>responsiveness <input id="beta" type="range" min="0" max="0.04" step="0.0005" /></label>
+      <label>pinch trigger <input id="enter" type="range" min="0.12" max="0.6" step="0.01" /></label>
+      <label>camera <select id="camera-select"></select></label>
+      <p class="muted">D readouts · C clear · F fullscreen</p>
+    </aside>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
