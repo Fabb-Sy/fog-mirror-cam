@@ -1,0 +1,60 @@
+:root {
+  --glass: rgba(255, 255, 255, 0.14);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --ink: #f4f6fb;
+  --muted: rgba(244, 246, 251, 0.6);
+  --accent: #ffd6ec;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #0d0e12; color: var(--ink);
+  font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+#cam, #ink, #overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+#cam { object-fit: cover; transform: scaleX(-1); background: #000; }
+#ink, #overlay { pointer-events: none; }
+body.running { cursor: none; }
+
+#intro {
+  position: fixed; inset: 0; display: grid; place-content: center; gap: 14px;
+  text-align: center; padding: 16px;
+  background: radial-gradient(ellipse at center, #22242c 0%, #0d0e12 70%);
+}
+#intro h1 { margin: 0; font-size: clamp(36px, 8vw, 72px); font-weight: 300; font-style: italic; letter-spacing: -0.02em; }
+#intro p { margin: 0; }
+#intro b { color: var(--accent); font-weight: 500; }
+#start {
+  justify-self: center; padding: 10px 26px; border-radius: 999px; cursor: pointer;
+  background: var(--glass); border: 1px solid var(--glass-border); color: var(--ink); font: inherit;
+  backdrop-filter: blur(12px);
+}
+#start:disabled { opacity: 0.5; cursor: progress; }
+.muted { color: var(--muted); font-size: 12px; }
+
+#pill {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; padding: 8px 16px;
+  border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px); cursor: default;
+}
+#pill .star { font-size: 14px; }
+#pill input { width: 120px; accent-color: #fff; }
+
+#hud {
+  position: fixed; top: 16px; left: 16px; width: min(300px, calc(100vw - 32px));
+  padding: 12px 14px; border-radius: 14px; display: grid; gap: 8px;
+  background: rgba(10, 12, 16, 0.62); border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px); cursor: default; font-size: 12px;
+}
+#hud pre { margin: 0; font: 11.5px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; }
+#hud label { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; }
+#hud input, #hud select { width: 100%; min-width: 0; }
+#hud select { background: #1b1d24; color: var(--ink); border: 1px solid var(--glass-border); border-radius: 6px; padding: 2px 4px; }
+#hud p { margin: 0; }
+.bar { position: relative; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.12); overflow: hidden; }
+#bar-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: #9ad0ff; }
+#bar-fill.on { background: var(--accent); }
+.mark { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }
+.mark.rel { background: rgba(255,255,255,0.45); }
